@@ -1,0 +1,91 @@
+{{/* layouts/partials/cover.html
+Override of PaperMod's cover renderer:
+- On list/cards (IsSingle = false): crop the page-bundle cover to a thumbnail.
+- On single pages (IsSingle = true): keep original (no crop).
+*/}}
+
+{{- $ := . -}}
+{{- $ctx := .cxt -}}
+{{- $isSingle := .IsSingle | default false -}}
+{{- $isHidden := .isHidden | default false -}}
+
+{{- if or $isHidden (not $ctx.Params.cover) -}}
+{{- /* nothing to render */ -}}
+{{- else -}}
+
+{{- $coverParam := $ctx.Params.cover -}}
+
+{{/* ----------------- behavior flags ----------------- */}}
+{{- $loading := cond $isSingle "eager" "lazy" -}}
+{{- $addLink := (and site.Params.cover.linkFullImages $isSingle) -}}
+{{- $prod := (hugo.IsProduction | or (eq site.Params.env "production")) -}}
+{{- $alt := ($coverParam.alt | default $coverParam.caption | plainify) -}}
+{{- $responsiveImages := ($coverParam.responsiveImages | default site.Params.cover.responsiveImages) | default true -}}
+
+{{/* ----------------- locate source image ----------------- */}}
+{{- /* Prefer page-bundle resource; fallback to global assets by name; finally absolute/static URL */ -}}
+{{- $pageBundleCover := ($ctx.Resources.ByType "image").GetMatch (printf "*%s*" $coverParam.image) -}}
+{{- $globalResourcesCover := (resources.ByType "image").GetMatch (printf "*%s*" $coverParam.image) -}}
+{{- $coverRes := (or $pageBundleCover $globalResourcesCover) -}}
+
+{{- $imgURL := "" -}}
+{{- if $coverRes -}}
+{{- $imgURL = $coverRes.Permalink -}}
+{{- else -}}
+{{- $imgURL = $coverParam.image | absURL -}}
+{{- end -}}
+
+{{/* ----------------- CARD-ONLY CROPPING ----------------- */}}
+{{- /* If we have a Page Resource, create a cropped version ONLY for list/cards. */ -}}
+{{- $cardRes := $coverRes -}}
+{{- if and $coverRes (not $isSingle) -}}
+{{- /* Tune the crop box for your grid:
+"480x320 center", "480x320 smart", "640x360 center", etc. */ -}}
+{{- $cardRes = $coverRes.Fill "480x160 smart" -}} {{/* content-aware crop */}}
+{{- $imgURL = $cardRes.Permalink -}}
+{{- end -}}
+
+{{/* ----------------- responsive candidates ----------------- */}}
+{{- $sizes := (slice "360" "480" "720" "1080" "1500") -}}
+{{- $processable := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif") -}}
+{{- if hugo.IsExtended -}}
+{{- $processable = $processable | append "webp" -}}
+{{- end -}}
+
+<figure class="{{ if $isSingle }}post-cover{{ else }}entry-cover{{ end }}">
+    {{- if $addLink }}<a href="{{ $imgURL }}" target="_blank" rel="noopener noreferrer">{{- end }}
+
+        {{- if $coverRes -}}
+        {{/* If we have a resource, optionally emit a responsive srcset.
+        For cards, this uses the CROPPED resource ($cardRes); for single, original ($coverRes). */}}
+
+        {{- $chosen := cond $isSingle $coverRes $cardRes -}}
+
+        {{- if (and (in $processable $chosen.MediaType.SubType) $responsiveImages $prod) }}
+        <img loading="{{ $loading }}" srcset='{{- range $s := $sizes -}}
+                     {{- if (ge $chosen.Width $s) -}}
+                       {{- printf "%s %sw," (($chosen.Resize (printf "%sx" $s)).Permalink) $s -}}
+                     {{- end -}}
+                   {{- end -}}
+                   {{- printf "%s %dw" ($chosen.Permalink) ($chosen.Width) -}}' src="{{ $chosen.Permalink }}"
+            sizes="(min-width: 768px) 720px, 100vw" width="{{ $chosen.Width }}" height="{{ $chosen.Height }}"
+            alt="{{ $alt }}">
+        {{- else }}
+        <img loading="{{ $loading }}" src="{{ $imgURL }}" alt="{{ $alt }}">
+        {{- end }}
+
+        {{- else }}
+        {{/* Absolute/static URL (not a Page Resource): no processing/cropping possible */}}
+        <img loading="{{ $loading }}" src="{{ $imgURL }}" alt="{{ $alt }}">
+        {{- end }}
+
+        {{- if $addLink }}</a>{{- end }}
+
+    {{- if $isSingle }}
+    {{- with $coverParam.caption -}}
+    <figcaption>{{ . | markdownify }}</figcaption>
+    {{- end -}}
+    {{- end }}
+</figure>
+
+{{- end -}}

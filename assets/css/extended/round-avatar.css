@@ -1,0 +1,20 @@
+/* Target the figure we gave class="avatar" and its inner <img> */
+figure.avatar {
+  /* optional: add vertical spacing */
+  margin: 1rem auto 1.25rem;
+  text-align: center;
+}
+
+figure.avatar img {
+  width: 180px;        /* adjust size to taste (e.g., 160–220px) */
+  height: 180px;
+  object-fit: cover;   /* crops the image to fill the box */
+  border-radius: 50%;  /* makes it perfectly round */
+  display: block;
+  margin: 0 auto;
+}
+
+/* Hide caption if someone accidentally adds one */
+figure.avatar figcaption {
+  display: none;
+}
