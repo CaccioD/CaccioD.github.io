@@ -97,6 +97,9 @@ menu:
       name: tags
       url: /tags/
       weight: 20
+    - name: search
+      url: /search/
+      weight: 29
     - identifier: about
       name: about
       url: /about/
@@ -114,3 +117,9 @@ markup:
 caches:
   images:
     dir: :cacheDir/images
+
+outputs:
+  home:
+    - HTML
+    - RSS
+    - JSON
