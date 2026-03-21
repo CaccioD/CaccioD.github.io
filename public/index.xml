@@ -30,8 +30,15 @@
          alt=&#34;Profile photo of Devid Bianco&#34;/&gt; 
 &lt;/figure&gt;
 
-&lt;p&gt;Hello! I’m Devid, an acoustic engineer based in Vienna.&lt;br&gt;
-This is my minimal About page with no metadata and no share buttons.&lt;/p&gt;
+&lt;div style=&#34;text-align: center;&#34;&gt;
+
+Ciao! I’m Devid, an acoustic engineer based in Vienna, Austria.
+&lt;br&gt;&lt;br&gt;
+I grew up in Italy, where a fascination with sound led me to the Pollini Conservatoire in Padova. Chasing that curiosity further, I moved to Copenhagen to study Sound and Music Computing at Aalborg University and acoustics at DTU — two experiences that shaped the way I think about both the science and the art of sound.
+&lt;br&gt;&lt;br&gt;
+Since 2020, I&#39;ve been part of the team at LEWITT, where I get to work at the intersection of recording technology and acoustic design.
+
+&lt;/div&gt;
 &lt;hr&gt;</description>
     </item>
   </channel>
